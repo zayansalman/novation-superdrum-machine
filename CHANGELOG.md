@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- `superdrum/midi_clips.py`: turns MIDI files of a machine's patterns into clips mapped to each kit's pads.
+
+### Changed
+
+- `beat_clips.py` names factory patterns "Factory - ...", keeps one clip manifest per pattern folder, and
+  numbers clips that share a name instead of overwriting them.
+
 ### Fixed
 
 - README: the samples come from free vintage drum-machine sample archives, not Splice. Those archives allow

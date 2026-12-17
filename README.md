@@ -71,6 +71,7 @@ python3 superdrum/build_kits.py --effects            # add built-in effects as r
 python3 superdrum/build_kits.py "Roland TR-808"      # one pack, and print its pad layout
 python3 superdrum/audit.py                           # check toms/congas sit on the right pads
 python3 superdrum/beat_clips.py                      # MIDI clips from research/beats/*.json
+python3 superdrum/midi_clips.py PATTERN_DIR          # clips from your own MIDI files of a machine's patterns
 python3 superdrum/live_clips.py --all                # a Live Clip (kit + beat) next to every .mid clip
 ```
 

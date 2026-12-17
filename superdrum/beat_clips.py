@@ -211,7 +211,8 @@ def clip_name(track, pat, n_pats, partial):
     only = (f" ({' + '.join(l.lower() for l in used)} only)"
             if len(used) <= 2 and re.search(r"\bonly\b", pat.get("section") or "", re.I) else "")
     tags = only + (" (approx)" if approx else "") + (" (partial)" if partial else "")
-    name = f"{track['artist']} - {track['title']}{part}{bpm_s}{tags}"
+    who = "Factory" if track.get("kind") == "factory" or not track.get("artist") else track["artist"]
+    name = f"{who} - {track['title']}{part}{bpm_s}{tags}"
     return re.sub(r'[/\\:*?"<>|]', "-", re.sub(r"\s+", " ", name)).strip()[:150]
 
 
@@ -238,7 +239,9 @@ def main(out_root=CLIPS, beats_dir=BEATS):
             raise RuntimeError(f"{b['preset']}: plan no longer matches the built kit")
         return pads
 
-    old = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) and out_root == CLIPS else []
+    # one manifest per pattern folder, so re-running one set never removes another set's clips
+    manifest = MANIFEST.replace(".json", "-" + re.sub(r"\W+", "-", os.path.basename(os.path.normpath(beats_dir))).strip("-").lower() + ".json")
+    old = json.load(open(manifest)) if os.path.exists(manifest) and out_root == CLIPS else []
     for p in old:
         if os.path.exists(p):
             os.remove(p)
@@ -278,6 +281,9 @@ def main(out_root=CLIPS, beats_dir=BEATS):
                     folder = os.path.join(out_root, b["preset"][:-4])
                     os.makedirs(folder, exist_ok=True)
                     path = os.path.join(folder, clip_name(track, pat, len(pats), cover < 0.8) + ".mid")
+                    stem, k = path[:-4], 2
+                    while path in written:                      # two patterns with the same printed name
+                        path, k = f"{stem} [{k}].mid", k + 1
                     write_mid(path, events, length, ts, track.get("bpm"), step)
                     # read it back: right pads, right number of hits, right length
                     ppq, ons, end = read_mid(path)
@@ -291,7 +297,7 @@ def main(out_root=CLIPS, beats_dir=BEATS):
                                    "lanes": {l: next(p[1] for p in pads if p[0] == n) for l, n in note_of.items()},
                                    "missing": missing})
     if out_root == CLIPS:
-        json.dump(written, open(MANIFEST, "w"), indent=1)
+        json.dump(written, open(manifest, "w"), indent=1)
     json.dump({"clips": report, "skipped": skipped, "problems": problems},
               open(os.path.join(WORK, "beat_clips_report.json"), "w"), indent=1)
     for r in report:
